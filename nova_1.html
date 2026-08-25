@@ -1,0 +1,978 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>NOVA & CO. — Local. Personal. Made to Matter.</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,600;0,9..144,700;0,9..144,900;1,9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+
+/* ============ TOKENS ============ */
+:root{
+  --bg-deep:#0F1B15;
+  --bg-deeper:#0A130E;
+  --bg-panel:#16251D;
+  --bg-panel-2:#1B2C22;
+  --ivory:#F3EEDF;
+  --ivory-dim:rgba(243,238,223,.62);
+  --ivory-faint:rgba(243,238,223,.34);
+  --brass:#C9A24B;
+  --brass-bright:#E7C879;
+  --clay:#B5573B;
+  --sage:#7C9284;
+  --line:rgba(243,238,223,.12);
+  --line-brass:rgba(201,162,75,.35);
+  --glass:rgba(243,238,223,.05);
+  --shadow:0 30px 60px -20px rgba(0,0,0,.55);
+  --ease:cubic-bezier(.16,.8,.24,1);
+}
+
+*{margin:0;padding:0;box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  background:var(--bg-deep);
+  color:var(--ivory);
+  font-family:'Inter',sans-serif;
+  overflow-x:hidden;
+  cursor:default;
+}
+::selection{background:var(--brass);color:var(--bg-deep);}
+
+h1,h2,h3,.display{font-family:'Fraunces',serif;font-weight:600;letter-spacing:-.01em;}
+.mono{font-family:'IBM Plex Mono',monospace;letter-spacing:.06em;}
+
+a{color:inherit;text-decoration:none;}
+img{max-width:100%;display:block;}
+button{font-family:inherit;background:none;border:none;color:inherit;cursor:pointer;}
+
+.wrap{max-width:1180px;margin:0 auto;padding:0 32px;}
+
+/* focus visibility */
+a:focus-visible, button:focus-visible, input:focus-visible{
+  outline:2px solid var(--brass-bright);
+  outline-offset:4px;
+  border-radius:4px;
+}
+
+/* ============ CURSOR GLOW (desktop only) ============ */
+.spotlight{
+  position:fixed; top:0; left:0; width:520px; height:520px;
+  border-radius:50%;
+  pointer-events:none;
+  transform:translate(-50%,-50%);
+  background:radial-gradient(circle, rgba(201,162,75,.10) 0%, rgba(201,162,75,0) 70%);
+  z-index:2; mix-blend-mode:screen;
+  transition:opacity .4s ease;
+  will-change:transform;
+}
+
+/* ============ SCROLL PROGRESS ============ */
+.progress-bar{
+  position:fixed; top:0; left:0; height:3px; width:0%;
+  background:linear-gradient(90deg,var(--clay),var(--brass-bright));
+  z-index:200; transition:width .1s linear;
+}
+
+/* ============ LOADER ============ */
+.loader{
+  position:fixed; inset:0; background:var(--bg-deeper);
+  z-index:500; display:flex; align-items:center; justify-content:center;
+  flex-direction:column; gap:18px;
+  transition:opacity .8s var(--ease), visibility .8s var(--ease);
+}
+.loader.hide{opacity:0; visibility:hidden; pointer-events:none;}
+.loader-sign{
+  font-family:'Fraunces',serif; font-size:15px; letter-spacing:.35em;
+  color:var(--brass-bright); text-transform:uppercase;
+  animation:flicker 1.6s infinite;
+}
+.loader-bar{width:180px; height:1px; background:var(--line); position:relative; overflow:hidden;}
+.loader-bar::after{
+  content:''; position:absolute; inset:0; width:40%; background:var(--brass);
+  animation:loadsweep 1.1s ease-in-out infinite;
+}
+@keyframes loadsweep{0%{transform:translateX(-120%)}100%{transform:translateX(350%)}}
+@keyframes flicker{
+  0%,19%,21%,23%,54%,56%,100%{opacity:1;text-shadow:0 0 18px rgba(231,200,121,.55);}
+  20%,22%,55%{opacity:.35;text-shadow:none;}
+}
+
+/* ============ NAV ============ */
+nav{
+  position:fixed; top:0; left:0; right:0; z-index:100;
+  padding:22px 0;
+  background:linear-gradient(to bottom, rgba(10,19,14,.85), transparent);
+  transition:background .4s ease, padding .4s ease, border-color .4s ease;
+  border-bottom:1px solid transparent;
+}
+nav.scrolled{background:rgba(10,19,14,.92); backdrop-filter:blur(14px); padding:14px 0; border-color:var(--line);}
+.nav-row{display:flex; align-items:center; justify-content:space-between;}
+.logo{font-family:'Fraunces',serif; font-weight:700; font-size:20px; letter-spacing:.02em;}
+.logo span{color:var(--brass-bright);}
+.nav-links{display:flex; gap:36px; align-items:center;}
+.nav-links a{font-size:13px; letter-spacing:.08em; text-transform:uppercase; color:var(--ivory-dim); position:relative; padding:4px 0;}
+.nav-links a::after{content:'';position:absolute;left:0;bottom:0;width:0;height:1px;background:var(--brass-bright);transition:width .3s var(--ease);}
+.nav-links a:hover{color:var(--ivory);}
+.nav-links a:hover::after{width:100%;}
+.status-pill{
+  display:flex; align-items:center; gap:8px;
+  padding:7px 14px; border:1px solid var(--line-brass); border-radius:100px;
+  font-size:11px; letter-spacing:.1em;
+}
+.status-dot{width:6px;height:6px;border-radius:50%;background:var(--sage);}
+.status-dot.open{background:#8FCB8A; box-shadow:0 0 10px #8FCB8A;}
+.status-dot.closed{background:var(--clay);}
+.nav-toggle{display:none;}
+
+/* ============ MAGNETIC / CTA BUTTONS ============ */
+.btn{
+  display:inline-flex; align-items:center; gap:10px;
+  padding:16px 30px; border-radius:100px;
+  font-size:13px; letter-spacing:.1em; text-transform:uppercase;
+  transition:transform .25s var(--ease), background .3s ease, color .3s ease, border-color .3s ease;
+  position:relative;
+}
+.btn-primary{background:var(--brass-bright); color:var(--bg-deeper); font-weight:500;}
+.btn-primary:hover{background:var(--ivory);}
+.btn-ghost{border:1px solid var(--line-brass); color:var(--ivory);}
+.btn-ghost:hover{border-color:var(--brass-bright); background:rgba(201,162,75,.08);}
+.btn-row{display:flex; gap:16px; flex-wrap:wrap;}
+
+/* ============ HERO ============ */
+.hero{
+  position:relative; min-height:100vh; display:flex; align-items:center;
+  overflow:hidden;
+  background:
+    radial-gradient(ellipse 80% 60% at 30% 20%, rgba(181,87,59,.18), transparent 60%),
+    radial-gradient(ellipse 70% 60% at 80% 80%, rgba(201,162,75,.14), transparent 60%),
+    linear-gradient(160deg, var(--bg-deeper), var(--bg-deep) 55%, #101d16);
+  background-size:140% 140%, 140% 140%, 100% 100%;
+  animation:heroGradient 18s ease-in-out infinite;
+}
+@keyframes heroGradient{
+  0%,100%{background-position:0% 0%, 100% 100%, 0 0;}
+  50%{background-position:20% 30%, 70% 60%, 0 0;}
+}
+.hero canvas{position:absolute; inset:0; opacity:.55;}
+.hero-inner{position:relative; z-index:3; width:100%; padding-top:60px;}
+.eyebrow{
+  font-family:'IBM Plex Mono',monospace; font-size:12px; letter-spacing:.3em;
+  text-transform:uppercase; color:var(--brass-bright); margin-bottom:22px;
+  display:flex; align-items:center; gap:12px;
+}
+.eyebrow::before{content:'';width:28px;height:1px;background:var(--brass-bright);}
+.hero h1{
+  font-size:clamp(46px, 8vw, 108px); line-height:.98; font-weight:600;
+  max-width:16ch;
+}
+.hero h1 .word{display:inline-block; overflow:hidden;}
+.hero h1 .word span{display:inline-block; transform:translateY(115%); animation:riseUp .9s var(--ease) forwards;}
+@keyframes riseUp{to{transform:translateY(0);}}
+.hero-sub{
+  margin-top:28px; max-width:480px; font-size:17px; line-height:1.65; color:var(--ivory-dim);
+  opacity:0; animation:fadeUp 1s var(--ease) .7s forwards;
+}
+.hero .btn-row{margin-top:40px; opacity:0; animation:fadeUp 1s var(--ease) .9s forwards;}
+@keyframes fadeUp{from{opacity:0; transform:translateY(16px);} to{opacity:1; transform:translateY(0);}}
+
+/* the sign — signature element */
+.shop-sign{
+  position:absolute; right:6%; top:50%; transform:translateY(-50%) perspective(900px) rotateY(-8deg);
+  width:260px; text-align:center; z-index:3;
+  padding:34px 20px; border:1px solid var(--line-brass); border-radius:14px;
+  background:linear-gradient(180deg, rgba(22,37,29,.7), rgba(10,19,14,.7));
+  backdrop-filter:blur(6px);
+  box-shadow:var(--shadow);
+  opacity:0; animation:fadeUp 1s var(--ease) 1.1s forwards;
+  transition:transform .4s var(--ease);
+}
+.shop-sign:hover{transform:translateY(-50%) perspective(900px) rotateY(0deg) scale(1.03);}
+.sign-tube{
+  font-family:'Fraunces',serif; font-size:34px; letter-spacing:.06em; color:var(--brass-bright);
+  text-shadow:0 0 12px rgba(231,200,121,.6), 0 0 30px rgba(231,200,121,.25);
+  animation:flicker 4s infinite;
+}
+.sign-sub{margin-top:8px; font-size:11px; letter-spacing:.25em; color:var(--ivory-faint); text-transform:uppercase;}
+.sign-divider{width:40px; height:1px; background:var(--line-brass); margin:16px auto;}
+.sign-hours{font-family:'IBM Plex Mono',monospace; font-size:12px; color:var(--ivory-dim); line-height:1.9;}
+
+.scroll-cue{
+  position:absolute; bottom:36px; left:50%; transform:translateX(-50%);
+  display:flex; flex-direction:column; align-items:center; gap:10px;
+  font-size:10px; letter-spacing:.25em; text-transform:uppercase; color:var(--ivory-faint);
+  z-index:3;
+}
+.scroll-cue .line{width:1px; height:40px; background:linear-gradient(var(--brass-bright), transparent); animation:scrollLine 2s ease-in-out infinite;}
+@keyframes scrollLine{0%{transform:scaleY(0); transform-origin:top;}50%{transform:scaleY(1); transform-origin:top;}50.01%{transform-origin:bottom;}100%{transform:scaleY(0); transform-origin:bottom;}}
+
+/* ============ SECTION GENERIC ============ */
+section{position:relative; padding:150px 0;}
+.section-head{max-width:640px; margin-bottom:70px;}
+.section-head h2{font-size:clamp(32px,4.4vw,54px); font-weight:600; margin-top:14px;}
+.reveal{opacity:0; transform:translateY(34px); transition:opacity .9s var(--ease), transform .9s var(--ease);}
+.reveal.in-view{opacity:1; transform:translateY(0);}
+.stagger .reveal:nth-child(1){transition-delay:0s;}
+.stagger .reveal:nth-child(2){transition-delay:.12s;}
+.stagger .reveal:nth-child(3){transition-delay:.24s;}
+.stagger .reveal:nth-child(4){transition-delay:.36s;}
+
+.panel-alt{background:linear-gradient(180deg, var(--bg-deep), var(--bg-panel) 20%, var(--bg-panel) 80%, var(--bg-deep));}
+
+/* ============ 01 WHAT WE DO ============ */
+.pillars{display:grid; grid-template-columns:repeat(3,1fr); gap:24px;}
+.pillar-card{
+  padding:36px 28px; border:1px solid var(--line); border-radius:18px;
+  background:linear-gradient(160deg, var(--glass), transparent);
+  transition:transform .5s var(--ease), border-color .4s ease, box-shadow .4s ease;
+  transform-style:preserve-3d; will-change:transform;
+}
+.pillar-card:hover{border-color:var(--line-brass); box-shadow:0 25px 50px -25px rgba(0,0,0,.6);}
+.pillar-icon{
+  width:52px; height:52px; border-radius:50%; border:1px solid var(--line-brass);
+  display:flex; align-items:center; justify-content:center; margin-bottom:26px;
+  transition:transform .5s var(--ease), background .4s ease;
+}
+.pillar-card:hover .pillar-icon{transform:rotate(-12deg) scale(1.08); background:rgba(201,162,75,.12);}
+.pillar-icon svg{width:22px; height:22px; stroke:var(--brass-bright); fill:none; stroke-width:1.4;}
+.pillar-card h3{font-size:21px; margin-bottom:10px; font-weight:600;}
+.pillar-card p{font-size:14.5px; color:var(--ivory-dim); line-height:1.6;}
+.pillar-num{font-family:'IBM Plex Mono',monospace; font-size:11px; color:var(--brass); letter-spacing:.15em; margin-bottom:16px; display:block;}
+
+/* ============ 02 SHELVES / FILTER GRID ============ */
+.filter-row{display:flex; gap:10px; margin-bottom:44px; flex-wrap:wrap;}
+.filter-btn{
+  padding:9px 18px; border:1px solid var(--line); border-radius:100px;
+  font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--ivory-dim);
+  transition:all .3s ease;
+}
+.filter-btn:hover{border-color:var(--line-brass);}
+.filter-btn.active{background:var(--brass-bright); color:var(--bg-deeper); border-color:var(--brass-bright); font-weight:500;}
+.shelf-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:22px;}
+.shelf-card{
+  position:relative; border-radius:18px; overflow:hidden; border:1px solid var(--line);
+  background:var(--bg-panel-2); transition:transform .6s var(--ease), opacity .4s ease, border-color .4s ease;
+}
+.shelf-card.hidden-item{display:none;}
+.shelf-card:hover{border-color:var(--line-brass); transform:translateY(-8px);}
+.shelf-visual{
+  height:170px; position:relative; overflow:hidden;
+  background:linear-gradient(135deg, var(--bg-panel), var(--bg-deeper));
+}
+.shelf-visual .glow{position:absolute; inset:0; opacity:0; transition:opacity .5s ease; background:radial-gradient(circle at 50% 40%, rgba(201,162,75,.35), transparent 65%);}
+.shelf-card:hover .glow{opacity:1;}
+.shelf-visual svg{width:56px; height:56px; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%) scale(1); stroke:var(--brass-bright); fill:none; stroke-width:1.1; transition:transform .6s var(--ease);}
+.shelf-card:hover .shelf-visual svg{transform:translate(-50%,-50%) scale(1.15) rotate(-6deg);}
+.shelf-body{padding:22px 24px 26px;}
+.shelf-body h4{font-family:'Fraunces',serif; font-size:19px; margin-bottom:8px;}
+.shelf-body p{font-size:13.5px; color:var(--ivory-dim); line-height:1.6; margin-bottom:16px;}
+.tag{
+  display:inline-flex; align-items:center; gap:6px; font-family:'IBM Plex Mono',monospace;
+  font-size:11px; letter-spacing:.06em; color:var(--brass-bright);
+  border:1px dashed var(--line-brass); padding:5px 12px; border-radius:6px;
+  transform:rotate(-1.4deg);
+}
+.tag::before{content:'●'; font-size:6px;}
+
+/* ============ 03 WHY NOVA ============ */
+.why-grid{display:grid; grid-template-columns:repeat(3,1fr); gap:50px;}
+.why-item{border-top:1px solid var(--line); padding-top:26px;}
+.why-num{
+  font-family:'Fraunces',serif; font-size:64px; color:transparent;
+  -webkit-text-stroke:1px var(--brass-bright); line-height:1; margin-bottom:20px; display:block;
+}
+.why-item h3{font-size:22px; margin-bottom:10px;}
+.why-item p{font-size:14.5px; color:var(--ivory-dim); line-height:1.6; margin-bottom:18px;}
+.why-stat{font-family:'IBM Plex Mono',monospace; font-size:13px; color:var(--sage);}
+.why-stat b{color:var(--brass-bright); font-size:20px; font-family:'Fraunces',serif;}
+
+/* ============ 04 EXPERIENCE / BEFORE-AFTER ============ */
+.experience{padding:0; position:relative;}
+.ba-wrap{position:relative; height:82vh; overflow:hidden;}
+.ba-layer{position:absolute; inset:0;}
+.ba-after{
+  background:
+    linear-gradient(180deg, rgba(10,19,14,.15), rgba(10,19,14,.75)),
+    repeating-linear-gradient(90deg, #1c2e22 0 60px, #16251d 60px 120px),
+    linear-gradient(180deg, #24382c, #0e1913);
+}
+.ba-before{
+  background:
+    linear-gradient(180deg, rgba(10,19,14,.2), rgba(10,19,14,.8)),
+    repeating-linear-gradient(90deg, #2b2622 0 60px, #221e1b 60px 120px),
+    linear-gradient(180deg, #3a332c, #16130f);
+  filter:saturate(.4) contrast(.9);
+}
+.ba-before{clip-path:inset(0 50% 0 0);}
+.ba-label{position:absolute; bottom:30px; font-family:'IBM Plex Mono',monospace; font-size:11px; letter-spacing:.2em; text-transform:uppercase; padding:8px 16px; border:1px solid var(--line-brass); border-radius:100px; background:rgba(10,19,14,.6); backdrop-filter:blur(6px);}
+.ba-label.left{left:30px;}
+.ba-label.right{right:30px;}
+.ba-handle{
+  position:absolute; top:0; bottom:0; left:50%; width:2px; background:var(--brass-bright);
+  cursor:ew-resize; transform:translateX(-1px); z-index:5;
+}
+.ba-handle::after{
+  content:'⇔'; position:absolute; top:50%; left:50%; transform:translate(-50%,-50%);
+  width:46px; height:46px; border-radius:50%; background:var(--brass-bright); color:var(--bg-deeper);
+  display:flex; align-items:center; justify-content:center; font-size:16px; box-shadow:var(--shadow);
+}
+.exp-caption{position:absolute; top:60px; left:50%; transform:translateX(-50%); text-align:center; z-index:4;}
+.exp-caption .eyebrow{justify-content:center;}
+.exp-caption .eyebrow::before{display:none;}
+.exp-caption h2{font-size:clamp(28px,4vw,44px);}
+
+/* ============ 05 OUR WORK — tilt gallery ============ */
+.work-grid{display:grid; grid-template-columns:repeat(4,1fr); gap:16px;}
+.work-tile{
+  aspect-ratio:3/4; border-radius:14px; overflow:hidden; position:relative;
+  border:1px solid var(--line); cursor:pointer;
+  transition:transform .15s ease-out, border-color .4s ease;
+}
+.work-tile:nth-child(2n){aspect-ratio:3/5; margin-top:34px;}
+.work-tile .fill{
+  position:absolute; inset:0;
+  background:linear-gradient(150deg, var(--bg-panel-2), var(--bg-deeper));
+}
+.work-tile:nth-child(1) .fill{background:linear-gradient(150deg,#2a3d2f,#101c15);}
+.work-tile:nth-child(2) .fill{background:linear-gradient(150deg,#3d3428,#161109);}
+.work-tile:nth-child(3) .fill{background:linear-gradient(150deg,#33261f,#120d0a);}
+.work-tile:nth-child(4) .fill{background:linear-gradient(150deg,#243329,#0e1712);}
+.work-info{
+  position:absolute; left:0; right:0; bottom:0; padding:18px;
+  background:linear-gradient(0deg, rgba(10,19,14,.92), transparent);
+  transform:translateY(100%); transition:transform .4s var(--ease);
+}
+.work-tile:hover .work-info{transform:translateY(0);}
+.work-info .mono{font-size:10px; color:var(--brass-bright); display:block; margin-bottom:4px;}
+.work-info h4{font-family:'Fraunces',serif; font-size:16px;}
+
+/* ============ 06 COMMUNITY MAP ============ */
+.map-wrap{
+  position:relative; border-radius:22px; overflow:hidden; border:1px solid var(--line);
+  height:520px; background:
+    radial-gradient(circle at 20% 30%, rgba(124,146,132,.14), transparent 45%),
+    radial-gradient(circle at 75% 65%, rgba(201,162,75,.12), transparent 45%),
+    linear-gradient(160deg, var(--bg-panel), var(--bg-deeper));
+}
+.map-grid-lines{position:absolute; inset:0; background-image:linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px); background-size:56px 56px; opacity:.5;}
+.map-road{position:absolute; background:rgba(243,238,223,.08);}
+.pin{
+  position:absolute; width:14px; height:14px; border-radius:50% 50% 50% 0;
+  background:var(--brass-bright); transform:translate(-50%,-100%) rotate(-45deg);
+  box-shadow:0 0 0 0 rgba(231,200,121,.6); animation:pinPulse 2.6s ease-in-out infinite;
+}
+@keyframes pinPulse{0%{box-shadow:0 0 0 0 rgba(231,200,121,.45);}70%{box-shadow:0 0 0 14px rgba(231,200,121,0);}100%{box-shadow:0 0 0 0 rgba(231,200,121,0);}}
+.pin-label{
+  position:absolute; transform:translate(-50%,-170%); white-space:nowrap;
+  font-family:'IBM Plex Mono',monospace; font-size:11px; padding:6px 12px; border-radius:8px;
+  background:rgba(10,19,14,.85); border:1px solid var(--line-brass); opacity:0; transition:opacity .3s ease;
+  pointer-events:none;
+}
+.pin-wrap:hover .pin-label{opacity:1;}
+.pin-wrap{position:absolute;}
+.map-caption{position:absolute; left:28px; bottom:28px; max-width:260px;}
+
+/* ============ 07 TESTIMONIALS ============ */
+.testi-track-wrap{overflow:hidden; -webkit-mask-image:linear-gradient(90deg, transparent, black 8%, black 92%, transparent); mask-image:linear-gradient(90deg, transparent, black 8%, black 92%, transparent);}
+.testi-track{display:flex; gap:22px; width:max-content; animation:scrollTestis 34s linear infinite;}
+.testi-track:hover{animation-play-state:paused;}
+@keyframes scrollTestis{from{transform:translateX(0);} to{transform:translateX(-50%);}}
+.testi-card{
+  width:340px; flex:none; padding:30px; border-radius:18px;
+  border:1px solid var(--line); background:linear-gradient(160deg, var(--glass), rgba(243,238,223,.02));
+  backdrop-filter:blur(10px);
+}
+.testi-stars{color:var(--brass-bright); font-size:13px; letter-spacing:2px; margin-bottom:16px;}
+.testi-card p{font-size:15px; line-height:1.7; color:var(--ivory-dim); margin-bottom:22px;}
+.testi-who{display:flex; align-items:center; gap:12px;}
+.testi-avatar{width:38px; height:38px; border-radius:50%; background:linear-gradient(160deg,var(--brass),var(--clay)); flex:none;}
+.testi-who .name{font-size:13.5px; font-weight:500;}
+.testi-who .role{font-size:12px; color:var(--ivory-faint);}
+
+/* ============ 08 VISIT US ============ */
+.visit-grid{display:grid; grid-template-columns:1.1fr .9fr; gap:60px; align-items:start;}
+.visit-map{
+  height:420px; border-radius:20px; border:1px solid var(--line); position:relative; overflow:hidden;
+  background:radial-gradient(circle at 55% 45%, rgba(201,162,75,.16), transparent 55%), linear-gradient(160deg,var(--bg-panel),var(--bg-deeper));
+}
+.visit-map .map-grid-lines{opacity:.4;}
+.visit-map .center-pin{top:48%; left:52%;}
+.visit-list{display:flex; flex-direction:column; gap:26px;}
+.visit-row{display:flex; gap:18px; border-bottom:1px solid var(--line); padding-bottom:22px;}
+.visit-row .ic{width:38px; height:38px; border-radius:50%; border:1px solid var(--line-brass); display:flex; align-items:center; justify-content:center; flex:none;}
+.visit-row .ic svg{width:16px; height:16px; stroke:var(--brass-bright); fill:none; stroke-width:1.5;}
+.visit-row h4{font-size:13px; letter-spacing:.1em; text-transform:uppercase; color:var(--ivory-faint); margin-bottom:6px;}
+.visit-row p, .visit-row a{font-size:15.5px; line-height:1.6;}
+.visit-row a:hover{color:var(--brass-bright);}
+.hours-table{font-family:'IBM Plex Mono',monospace; font-size:13.5px; line-height:2.1; color:var(--ivory-dim);}
+.hours-table .today{color:var(--brass-bright); font-weight:500;}
+.hours-table span{float:right;}
+
+/* ============ FINAL CTA ============ */
+.final-cta{
+  text-align:center; overflow:hidden; position:relative;
+  background:radial-gradient(ellipse 70% 60% at 50% 30%, rgba(181,87,59,.2), transparent 60%), var(--bg-deeper);
+}
+.final-cta canvas{position:absolute; inset:0; opacity:.5;}
+.final-cta .inner{position:relative; z-index:2;}
+.final-cta h2{
+  font-size:clamp(44px,8vw,104px); line-height:1; margin-bottom:34px;
+  background:linear-gradient(100deg, var(--ivory) 30%, var(--brass-bright) 50%, var(--ivory) 70%);
+  background-size:220% auto; -webkit-background-clip:text; background-clip:text; color:transparent;
+  animation:sweep 5s linear infinite;
+}
+@keyframes sweep{to{background-position:-220% center;}}
+.final-cta p{color:var(--ivory-dim); max-width:440px; margin:0 auto 44px; font-size:16px;}
+.final-cta .btn-row{justify-content:center;}
+
+/* ============ FOOTER ============ */
+footer{padding:70px 0 34px; border-top:1px solid var(--line); background:var(--bg-deeper);}
+.foot-top{display:flex; justify-content:space-between; flex-wrap:wrap; gap:40px; margin-bottom:54px;}
+.foot-brand .logo{font-size:26px; margin-bottom:10px;}
+.foot-brand p{color:var(--ivory-faint); font-size:13.5px; max-width:260px;}
+.foot-cols{display:flex; gap:64px; flex-wrap:wrap;}
+.foot-col h5{font-size:11px; letter-spacing:.15em; text-transform:uppercase; color:var(--brass); margin-bottom:16px;}
+.foot-col a{display:block; font-size:14px; color:var(--ivory-dim); margin-bottom:10px;}
+.foot-col a:hover{color:var(--ivory);}
+.foot-bottom{display:flex; justify-content:space-between; padding-top:26px; border-top:1px solid var(--line); font-size:12px; color:var(--ivory-faint); flex-wrap:wrap; gap:10px;}
+.foot-social{display:flex; gap:16px;}
+
+/* ============ RESPONSIVE ============ */
+@media (max-width:900px){
+  .pillars, .shelf-grid, .why-grid{grid-template-columns:1fr;}
+  .work-grid{grid-template-columns:repeat(2,1fr);}
+  .work-tile:nth-child(2n){margin-top:0;}
+  .visit-grid{grid-template-columns:1fr;}
+  .shop-sign{display:none;}
+  .nav-links{display:none;}
+  .spotlight{display:none;}
+  section{padding:100px 0;}
+}
+@media (max-width:560px){
+  .work-grid{grid-template-columns:1fr;}
+  .btn{padding:14px 22px; font-size:12px;}
+}
+
+@media (prefers-reduced-motion: reduce){
+  *{animation-duration:.001ms !important; animation-iteration-count:1 !important; transition-duration:.001ms !important; scroll-behavior:auto !important;}
+}
+</style>
+</head>
+<body>
+
+<div class="loader" id="loader">
+  <div class="loader-sign">Nova &amp; Co.</div>
+  <div class="loader-bar"></div>
+</div>
+
+<div class="spotlight" id="spotlight"></div>
+<div class="progress-bar" id="progress"></div>
+
+<nav id="nav">
+  <div class="wrap nav-row">
+    <div class="logo">NOVA <span>&amp; CO.</span></div>
+    <div class="nav-links">
+      <a href="#shelves">Shop</a>
+      <a href="#why">Why Nova</a>
+      <a href="#work">Our Work</a>
+      <a href="#visit">Visit</a>
+    </div>
+    <div class="status-pill">
+      <span class="status-dot" id="statusDot"></span>
+      <span class="mono" id="statusText">—</span>
+    </div>
+  </div>
+</nav>
+
+<!-- ============ HERO ============ -->
+<header class="hero" id="hero">
+  <canvas id="heroCanvas"></canvas>
+  <div class="wrap hero-inner">
+    <div class="eyebrow">Est. on this corner, since day one</div>
+    <h1 id="heroTitle">
+      <span class="word"><span>Something</span></span> <span class="word"><span>Better,</span></span><br>
+      <span class="word"><span>Right</span></span> <span class="word"><span>Around</span></span><br>
+      <span class="word"><span>the</span></span> <span class="word"><span>Corner.</span></span>
+    </h1>
+    <p class="hero-sub">Coffee roasted upstairs. Pantry shelves stocked by hand. A door that's stayed open to this block through three owners and one very stubborn family recipe.</p>
+    <div class="btn-row">
+      <a href="#shelves" class="btn btn-primary magnetic">Explore the Shop</a>
+      <a href="#visit" class="btn btn-ghost magnetic">Find Us</a>
+    </div>
+  </div>
+
+  <div class="shop-sign" id="shopSign">
+    <div class="sign-tube" id="signTube">OPEN</div>
+    <div class="sign-sub">Come on in</div>
+    <div class="sign-divider"></div>
+    <div class="sign-hours mono" id="signHours">
+      Mon–Fri · 7a–7p<br>Sat–Sun · 8a–6p
+    </div>
+  </div>
+
+  <div class="scroll-cue"><span class="line"></span>Scroll</div>
+</header>
+
+<!-- ============ 01 WHAT WE DO ============ -->
+<section id="what-we-do">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Aisle 01 — What We Do</div>
+      <h2>Made for Your Everyday.</h2>
+    </div>
+    <div class="pillars stagger">
+      <div class="pillar-card reveal">
+        <span class="pillar-num mono">01 / COFFEE</span>
+        <div class="pillar-icon"><svg viewBox="0 0 24 24"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Z"/><path d="M17 10h1.5a2.5 2.5 0 0 1 0 5H17"/><path d="M8 3c0 1-1 1-1 2M12 3c0 1-1 1-1 2"/></svg></div>
+        <h3>The Coffee Bar</h3>
+        <p>Beans roasted in the back room every Tuesday and poured out front every morning — the same blend since we opened.</p>
+      </div>
+      <div class="pillar-card reveal">
+        <span class="pillar-num mono">02 / PANTRY</span>
+        <div class="pillar-icon"><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg></div>
+        <h3>Pantry &amp; Provisions</h3>
+        <p>Grains, oils, jams and the things you always forget until you're standing in your own empty kitchen.</p>
+      </div>
+      <div class="pillar-card reveal">
+        <span class="pillar-num mono">03 / HOME</span>
+        <div class="pillar-icon"><svg viewBox="0 0 24 24"><path d="M3 11 12 4l9 7"/><path d="M5 10v10h14V10"/></svg></div>
+        <h3>Home &amp; Gift</h3>
+        <p>Small, well-made things for your place or someone else's — wrapped at the counter, no charge.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 02 SHELVES ============ -->
+<section id="shelves" class="panel-alt">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Aisle 02 — Our Shelves</div>
+      <h2>Everything You Need. In One Place.</h2>
+    </div>
+    <div class="filter-row reveal">
+      <button class="filter-btn active" data-filter="all">All</button>
+      <button class="filter-btn" data-filter="coffee">Coffee &amp; Roastery</button>
+      <button class="filter-btn" data-filter="pantry">Pantry Staples</button>
+      <button class="filter-btn" data-filter="home">Home &amp; Gift</button>
+    </div>
+    <div class="shelf-grid" id="shelfGrid">
+      <div class="shelf-card reveal" data-cat="coffee">
+        <div class="shelf-visual"><div class="glow"></div><svg viewBox="0 0 24 24"><path d="M4 9h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Z"/></svg></div>
+        <div class="shelf-body"><h4>Corner Blend, Whole Bean</h4><p>Medium roast, low acid, tastes like the first cold morning of fall.</p><span class="tag">$16 / bag</span></div>
+      </div>
+      <div class="shelf-card reveal" data-cat="coffee">
+        <div class="shelf-visual"><div class="glow"></div><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></div>
+        <div class="shelf-body"><h4>Slow Drip Kit</h4><p>Everything for a proper pour-over at home, filters included.</p><span class="tag">$38 / kit</span></div>
+      </div>
+      <div class="shelf-card reveal" data-cat="pantry">
+        <div class="shelf-visual"><div class="glow"></div><svg viewBox="0 0 24 24"><path d="M5 8h14l-1 12H6L5 8Z"/></svg></div>
+        <div class="shelf-body"><h4>Local Honey, Raw</h4><p>From hives two towns over, jarred by hand every August.</p><span class="tag">$12 / jar</span></div>
+      </div>
+      <div class="shelf-card reveal" data-cat="pantry">
+        <div class="shelf-visual"><div class="glow"></div><svg viewBox="0 0 24 24"><path d="M6 3h12l-2 18H8L6 3Z"/></svg></div>
+        <div class="shelf-body"><h4>Sourdough Starter Jar</h4><p>Comes alive on your counter — instructions taped to the lid.</p><span class="tag">$9 / jar</span></div>
+      </div>
+      <div class="shelf-card reveal" data-cat="home">
+        <div class="shelf-visual"><div class="glow"></div><svg viewBox="0 0 24 24"><rect x="5" y="5" width="14" height="14" rx="2"/></svg></div>
+        <div class="shelf-body"><h4>Ceramic Table Set</h4><p>Made by a potter three doors down, no two pieces alike.</p><span class="tag">$64 / set</span></div>
+      </div>
+      <div class="shelf-card reveal" data-cat="home">
+        <div class="shelf-visual"><div class="glow"></div><svg viewBox="0 0 24 24"><path d="M12 3v18M4 12h16"/></svg></div>
+        <div class="shelf-body"><h4>Welcome Home Basket</h4><p>Coffee, jam and something sweet — our most gifted item.</p><span class="tag">$45 / basket</span></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 03 WHY NOVA ============ -->
+<section id="why">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Why Nova</div>
+      <h2>Small Business. Big Difference.</h2>
+    </div>
+    <div class="why-grid stagger">
+      <div class="why-item reveal">
+        <span class="why-num">01</span>
+        <h3>Personal</h3>
+        <p>Real people. Real service. We know most of our regulars by their order, not their receipt number.</p>
+        <div class="why-stat"><b class="count" data-count="3">0</b> generations behind the counter</div>
+      </div>
+      <div class="why-item reveal">
+        <span class="why-num">02</span>
+        <h3>Local</h3>
+        <p>Built around our community. Most of what's on our shelves came from within thirty miles of the door.</p>
+        <div class="why-stat"><b class="count" data-count="24">0</b> local makers stocked</div>
+      </div>
+      <div class="why-item reveal">
+        <span class="why-num">03</span>
+        <h3>Reliable</h3>
+        <p>Quality you can count on. If it's not good enough for our own kitchen, it doesn't make the shelf.</p>
+        <div class="why-stat"><b class="count" data-count="12">0</b> years on this corner</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 04 EXPERIENCE ============ -->
+<section class="experience">
+  <div class="ba-wrap" id="baWrap">
+    <div class="exp-caption">
+      <div class="eyebrow mono">The Experience</div>
+      <h2>Come In. You'll See the Difference.</h2>
+    </div>
+    <div class="ba-layer ba-after"></div>
+    <div class="ba-layer ba-before" id="baBefore"></div>
+    <div class="ba-handle" id="baHandle"></div>
+    <div class="ba-label left">Opening Day, Year One</div>
+    <div class="ba-label right">Nova &amp; Co. Today</div>
+  </div>
+</section>
+
+<!-- ============ 05 OUR WORK ============ -->
+<section id="work" class="panel-alt">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Our Work</div>
+      <h2>What We've Been Creating.</h2>
+    </div>
+    <div class="work-grid" id="workGrid">
+      <div class="work-tile"><div class="fill"></div><div class="work-info"><span class="mono">WINDOW DISPLAY</span><h4>Autumn Harvest Set</h4></div></div>
+      <div class="work-tile"><div class="fill"></div><div class="work-info"><span class="mono">ROASTERY</span><h4>New Batch, Fresh Bag</h4></div></div>
+      <div class="work-tile"><div class="fill"></div><div class="work-info"><span class="mono">GIFT SETS</span><h4>Welcome Home Basket</h4></div></div>
+      <div class="work-tile"><div class="fill"></div><div class="work-info"><span class="mono">MAKER FEATURE</span><h4>Ceramics by Row House</h4></div></div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 06 COMMUNITY ============ -->
+<section id="community">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Community</div>
+      <h2>Local Is More Than a Location.</h2>
+    </div>
+    <div class="map-wrap reveal" id="communityMap">
+      <div class="map-grid-lines"></div>
+      <div class="pin-wrap" style="top:28%; left:22%;"><div class="pin"></div><div class="pin-label">Row House Ceramics</div></div>
+      <div class="pin-wrap" style="top:52%; left:48%;"><div class="pin"></div><div class="pin-label">Nova &amp; Co.</div></div>
+      <div class="pin-wrap" style="top:35%; left:70%;"><div class="pin"></div><div class="pin-label">Miller's Honey Farm</div></div>
+      <div class="pin-wrap" style="top:70%; left:65%;"><div class="pin"></div><div class="pin-label">East Side Bakery</div></div>
+      <div class="pin-wrap" style="top:68%; left:30%;"><div class="pin"></div><div class="pin-label">Thistle &amp; Bloom</div></div>
+      <div class="map-caption">
+        <p style="font-size:14px; color:var(--ivory-dim); line-height:1.6;">Every pin is a neighbor whose work sits on our shelves. Come meet the people behind what you're buying.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ 07 TESTIMONIALS ============ -->
+<section class="panel-alt">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Testimonials</div>
+      <h2>People Talk. We Listen.</h2>
+    </div>
+  </div>
+  <div class="testi-track-wrap">
+    <div class="testi-track" id="testiTrack"></div>
+  </div>
+</section>
+
+<!-- ============ 08 VISIT US ============ -->
+<section id="visit">
+  <div class="wrap">
+    <div class="section-head reveal">
+      <div class="eyebrow">Visit Us</div>
+      <h2>Your Next Stop Starts Here.</h2>
+    </div>
+    <div class="visit-grid">
+      <div class="visit-map reveal" id="visitMap">
+        <div class="map-grid-lines"></div>
+        <div class="pin-wrap center-pin"><div class="pin"></div><div class="pin-label">Nova &amp; Co.</div></div>
+      </div>
+      <div class="visit-list reveal">
+        <div class="visit-row">
+          <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 22s7-6.5 7-12a7 7 0 1 0-14 0c0 5.5 7 12 7 12Z"/><circle cx="12" cy="10" r="2.5"/></svg></div>
+          <div><h4>Location</h4><p>142 Corner Street, near the old post office</p></div>
+        </div>
+        <div class="visit-row">
+          <div class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg></div>
+          <div><h4>Hours</h4>
+            <div class="hours-table" id="hoursTable"></div>
+          </div>
+        </div>
+        <div class="visit-row">
+          <div class="ic"><svg viewBox="0 0 24 24"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2 4.2 2 2 0 0 1 4 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.9.7 2.7a2 2 0 0 1-.4 2.1L8 9.9a16 16 0 0 0 6 6l1.4-1.4a2 2 0 0 1 2.1-.4c.9.3 1.8.5 2.7.7A2 2 0 0 1 22 16.9Z"/></svg></div>
+          <div><h4>Phone</h4><a href="tel:+15551234567">(555) 123-4567</a></div>
+        </div>
+        <div class="visit-row">
+          <div class="ic"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="m4 5 8 7 8-7"/></svg></div>
+          <div><h4>Email</h4><a href="mailto:hello@novaandco.shop">hello@novaandco.shop</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ============ FINAL CTA ============ -->
+<section class="final-cta">
+  <canvas id="ctaCanvas"></canvas>
+  <div class="wrap inner">
+    <div class="eyebrow" style="justify-content:center;">Let's Make Something Happen</div>
+    <h2>See You <br>Around the Corner.</h2>
+    <p>The kettle's on, the shelves are stocked, and there's always a seat by the window.</p>
+    <div class="btn-row">
+      <a href="#shelves" class="btn btn-primary magnetic">Explore</a>
+      <a href="#visit" class="btn btn-ghost magnetic">Get in Touch</a>
+    </div>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <div class="foot-top">
+      <div class="foot-brand">
+        <div class="logo">NOVA <span>&amp; CO.</span></div>
+        <p>Local. Personal. Made to matter.</p>
+      </div>
+      <div class="foot-cols">
+        <div class="foot-col">
+          <h5>Explore</h5>
+          <a href="#shelves">Shop</a>
+          <a href="#why">Why Nova</a>
+          <a href="#work">Our Work</a>
+          <a href="#visit">Visit</a>
+        </div>
+        <div class="foot-col">
+          <h5>Visit</h5>
+          <a href="#visit">142 Corner Street</a>
+          <a href="tel:+15551234567">(555) 123-4567</a>
+          <a href="mailto:hello@novaandco.shop">hello@novaandco.shop</a>
+        </div>
+        <div class="foot-col">
+          <h5>Follow</h5>
+          <a href="#">Instagram</a>
+          <a href="#">Facebook</a>
+        </div>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© <span id="year"></span> Nova &amp; Co. All rights reserved.</span>
+      <span class="mono">142 Corner Street · Open Today</span>
+    </div>
+  </div>
+</footer>
+
+<script>
+document.getElementById('year').textContent = new Date().getFullYear();
+
+/* ---------- Loader ---------- */
+window.addEventListener('load', ()=>{
+  setTimeout(()=>document.getElementById('loader').classList.add('hide'), 500);
+});
+
+/* ---------- Nav scroll state + progress bar ---------- */
+const nav = document.getElementById('nav');
+const progress = document.getElementById('progress');
+window.addEventListener('scroll', ()=>{
+  nav.classList.toggle('scrolled', window.scrollY > 40);
+  const h = document.documentElement;
+  const pct = (h.scrollTop) / (h.scrollHeight - h.clientHeight) * 100;
+  progress.style.width = pct + '%';
+}, {passive:true});
+
+/* ---------- Cursor spotlight (desktop only) ---------- */
+const spotlight = document.getElementById('spotlight');
+const isFine = window.matchMedia('(pointer:fine)').matches;
+if(isFine){
+  let mx=innerWidth/2,my=innerHeight/2,sx=mx,sy=my;
+  window.addEventListener('mousemove', e=>{mx=e.clientX;my=e.clientY;});
+  (function loop(){sx+=(mx-sx)*0.12; sy+=(my-sy)*0.12; spotlight.style.transform=`translate(${sx}px,${sy}px) translate(-50%,-50%)`; requestAnimationFrame(loop);})();
+} else { spotlight.style.display='none'; }
+
+/* ---------- Magnetic buttons ---------- */
+if(isFine){
+  document.querySelectorAll('.magnetic').forEach(btn=>{
+    btn.addEventListener('mousemove', e=>{
+      const r = btn.getBoundingClientRect();
+      const x = e.clientX - r.left - r.width/2;
+      const y = e.clientY - r.top - r.height/2;
+      btn.style.transform = `translate(${x*0.28}px, ${y*0.5}px)`;
+    });
+    btn.addEventListener('mouseleave', ()=> btn.style.transform = 'translate(0,0)');
+  });
+}
+
+/* ---------- Scroll reveal ---------- */
+const io = new IntersectionObserver((entries)=>{
+  entries.forEach(en=>{ if(en.isIntersecting){ en.target.classList.add('in-view'); io.unobserve(en.target);} });
+},{threshold:0.15});
+document.querySelectorAll('.reveal').forEach(el=>io.observe(el));
+
+/* ---------- Count up ---------- */
+const countIO = new IntersectionObserver((entries)=>{
+  entries.forEach(en=>{
+    if(en.isIntersecting){
+      const el = en.target;
+      const target = parseInt(el.dataset.count,10);
+      let cur = 0;
+      const step = Math.max(1, Math.round(target/40));
+      const t = setInterval(()=>{
+        cur += step;
+        if(cur>=target){cur=target; clearInterval(t);}
+        el.textContent = cur;
+      }, 30);
+      countIO.unobserve(el);
+    }
+  });
+},{threshold:0.5});
+document.querySelectorAll('.count').forEach(el=>countIO.observe(el));
+
+/* ---------- Filter shelves ---------- */
+document.querySelectorAll('.filter-btn').forEach(btn=>{
+  btn.addEventListener('click', ()=>{
+    document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+    btn.classList.add('active');
+    const f = btn.dataset.filter;
+    document.querySelectorAll('.shelf-card').forEach(card=>{
+      const show = f==='all' || card.dataset.cat===f;
+      card.classList.toggle('hidden-item', !show);
+    });
+  });
+});
+
+/* ---------- 3D tilt: pillar cards + work tiles ---------- */
+function tiltify(el, max=8){
+  el.addEventListener('mousemove', e=>{
+    const r = el.getBoundingClientRect();
+    const px = (e.clientX - r.left)/r.width - 0.5;
+    const py = (e.clientY - r.top)/r.height - 0.5;
+    el.style.transform = `perspective(700px) rotateY(${px*max}deg) rotateX(${-py*max}deg) translateY(-4px)`;
+  });
+  el.addEventListener('mouseleave', ()=> el.style.transform = 'perspective(700px) rotateY(0) rotateX(0) translateY(0)');
+}
+if(isFine){
+  document.querySelectorAll('.pillar-card').forEach(el=>tiltify(el,6));
+  document.querySelectorAll('.work-tile').forEach(el=>tiltify(el,10));
+  document.querySelectorAll('.shelf-card').forEach(el=>tiltify(el,4));
+}
+
+/* ---------- Before / after slider ---------- */
+const baWrap = document.getElementById('baWrap');
+const baBefore = document.getElementById('baBefore');
+const baHandle = document.getElementById('baHandle');
+let dragging = false;
+function setSplit(clientX){
+  const r = baWrap.getBoundingClientRect();
+  let pct = ((clientX - r.left)/r.width)*100;
+  pct = Math.min(96, Math.max(4, pct));
+  baBefore.style.clipPath = `inset(0 ${100-pct}% 0 0)`;
+  baHandle.style.left = pct+'%';
+}
+baHandle.addEventListener('mousedown', ()=> dragging=true);
+window.addEventListener('mouseup', ()=> dragging=false);
+window.addEventListener('mousemove', e=>{ if(dragging) setSplit(e.clientX); });
+baHandle.addEventListener('touchstart', ()=> dragging=true, {passive:true});
+window.addEventListener('touchend', ()=> dragging=false);
+window.addEventListener('touchmove', e=>{ if(dragging) setSplit(e.touches[0].clientX); }, {passive:true});
+baWrap.addEventListener('click', e=> setSplit(e.clientX));
+
+/* ---------- Testimonials ---------- */
+const testis = [
+  {q:"I've been buying beans here since they opened. Somehow the bag still smells like it did the first week.", n:"Priya D.", r:"Neighbor, 3 blocks over"},
+  {q:"Ordered a gift basket the morning of a birthday. It was wrapped and ready by lunch, no fuss at all.", n:"Marcus T.", r:"Regular since Year Two"},
+  {q:"The only shop where the person ringing you up actually made half of what's on the shelf.", n:"Elena R.", r:"Customer &amp; occasional supplier"},
+  {q:"My kids ask to stop here after school for the honey sticks. I stay for the coffee.", n:"Jordan K.", r:"Weekday regular"},
+  {q:"Found a ceramic mug here I still use every single morning, three years later.", n:"Sam O.", r:"First-time visitor, 2023"},
+];
+const track = document.getElementById('testiTrack');
+[...testis, ...testis].forEach(t=>{
+  const el = document.createElement('div');
+  el.className='testi-card';
+  el.innerHTML = `<div class="testi-stars">★★★★★</div><p>"${t.q}"</p><div class="testi-who"><div class="testi-avatar"></div><div><div class="name">${t.n}</div><div class="role">${t.r}</div></div></div>`;
+  track.appendChild(el);
+});
+
+/* ---------- Hours / open-closed logic ---------- */
+const schedule = [
+  {days:[1,2,3,4,5], open:7, close:19, label:'Mon–Fri'},
+  {days:[0,6], open:8, close:18, label:'Sat–Sun'},
+];
+function getTodayRule(day){ return schedule.find(s=>s.days.includes(day)); }
+function isOpenNow(){
+  const now = new Date();
+  const rule = getTodayRule(now.getDay());
+  const h = now.getHours() + now.getMinutes()/60;
+  return rule && h >= rule.open && h < rule.close;
+}
+function fmt(h){ const hr = h>12? h-12:h; const ap = h>=12?'pm':'am'; return `${hr}${ap}`; }
+const open = isOpenNow();
+document.getElementById('statusDot').classList.add(open?'open':'closed');
+document.getElementById('statusText').textContent = open? 'Open Now' : 'Closed';
+document.getElementById('signTube').textContent = open? 'OPEN' : 'CLOSED';
+document.getElementById('signTube').style.color = open? 'var(--brass-bright)':'var(--clay)';
+
+const dayNames = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+const today = new Date().getDay();
+let rowsHtml = '';
+schedule.forEach(rule=>{
+  const active = rule.days.includes(today);
+  rowsHtml += `<div class="${active?'today':''}">${rule.label}<span>${fmt(rule.open)} – ${fmt(rule.close)}</span></div>`;
+});
+document.getElementById('hoursTable').innerHTML = rowsHtml;
+
+/* ---------- Particle canvases (hero + final CTA) ---------- */
+function initParticles(canvas){
+  const ctx = canvas.getContext('2d');
+  let w,h,particles;
+  function resize(){
+    w = canvas.width = canvas.offsetWidth;
+    h = canvas.height = canvas.offsetHeight;
+  }
+  function makeParticles(){
+    const count = Math.min(70, Math.floor(w/22));
+    particles = Array.from({length:count}, ()=>({
+      x:Math.random()*w, y:Math.random()*h,
+      r:Math.random()*1.6+0.4,
+      vy:-(Math.random()*0.25+0.05),
+      vx:(Math.random()-0.5)*0.12,
+      a:Math.random()*0.5+0.15,
+    }));
+  }
+  resize(); makeParticles();
+  window.addEventListener('resize', ()=>{resize(); makeParticles();});
+  function draw(){
+    ctx.clearRect(0,0,w,h);
+    particles.forEach(p=>{
+      p.x+=p.vx; p.y+=p.vy;
+      if(p.y<-4){p.y=h+4; p.x=Math.random()*w;}
+      if(p.x<-4) p.x=w+4; if(p.x>w+4) p.x=-4;
+      ctx.beginPath();
+      ctx.arc(p.x,p.y,p.r,0,Math.PI*2);
+      ctx.fillStyle = `rgba(231,200,121,${p.a})`;
+      ctx.fill();
+    });
+    requestAnimationFrame(draw);
+  }
+  draw();
+}
+if(!window.matchMedia('(prefers-reduced-motion: reduce)').matches){
+  initParticles(document.getElementById('heroCanvas'));
+  initParticles(document.getElementById('ctaCanvas'));
+}
+
+/* ---------- Parallax on hero sign ---------- */
+if(isFine){
+  const sign = document.getElementById('shopSign');
+  window.addEventListener('mousemove', e=>{
+    const px = (e.clientX/innerWidth - 0.5);
+    const py = (e.clientY/innerHeight - 0.5);
+    sign.style.transform = `translateY(calc(-50% + ${py*10}px)) perspective(900px) rotateY(${-8+px*10}deg)`;
+  });
+}
+</script>
+</body>
+</html>
